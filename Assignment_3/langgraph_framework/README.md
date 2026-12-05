@@ -1,69 +1,76 @@
-# Mental Wellness Practice Suggester - Learn LangGraph Step by Step
+# Sales Lead Qualifier - Learn LangGraph Step by Step
 
-A beginner-friendly LangGraph project that suggests personalized calming
-practices based on how a user is feeling.
+A beginner-friendly LangGraph project that analyzes sales conversation notes and determines whether a prospect should be classified as a **HOT Lead** or a **NURTURE Lead**.
 
-The project demonstrates a clear LangGraph pattern:
+The project demonstrates a practical sales qualification workflow using LangGraph:
 
 ```text
-[User Feeling]
-      |
-      v
-understand_mood
-      |
-      +--> suggest_breathing ----+
-      +--> suggest_mindfulness --+--> pick_best_practice
-      +--> suggest_movement -----+          |
-                                         conditional
-                                      /              \
-                              quick_practice     deep_practice
-                                      |              |
-                                     END            END
+          [Sales Notes]
+                 |
+                 v
+         summarize_notes
+                 |
+      +----------+-----------+
+      |          |           |
+      v          v           v
+ assess_    assess_     assess_
+ budget      need &      authority
+   fit       urgency
+      \          |           /
+       \         |          /
+        +--------+---------+
+                 |
+                 v
+      decide_lead_status
+                 |
+         conditional route
+          /             \
+         v               v
+ hot_lead_action   nurture_lead_plan
+       plan             |
+         |              |
+        END            END
 ```
-
----
 
 ## What This Project Does
 
-A user enters a feeling such as:
+A salesperson enters notes from an initial conversation with a prospect such as:
 
-- `I feel stressed before my exam`
-- `I cannot sleep and my mind is racing`
-- `I feel anxious and overwhelmed`
+- We are evaluating CRM solutions for our growing sales team.
+- We have budget approval for this quarter.
+- Our sales director will make the final decision.
+- We need a solution before next month.
 
 The graph then:
 
-1. Understands the user mood.
-2. Runs three specialist suggestion nodes in parallel:
-   - breathing specialist
-   - mindfulness specialist
-   - gentle movement specialist
-3. Uses a decision node to choose whether the user needs:
-   - a quick practice under 5 minutes, or
-   - a deeper 10-15 minute session
-4. Routes to the correct final node.
-5. Prints the personalized wellness practice and message log.
-
----
+- Summarizes the prospect conversation.
+- Runs three qualification specialists in parallel:
+  - Budget Assessment
+  - Need & Urgency Assessment
+  - Decision Authority Assessment
+- Combines those assessments into a lead qualification decision.
+- Determines whether the lead is:
+  - HOT
+  - NURTURE
+- Generates a tailored follow-up action plan.
+- Prints the qualification result and execution log.
 
 ## LangGraph Concepts Covered
 
 | Concept | Where It Appears |
-|---|---|
-| State | `WellnessState` Pydantic model |
-| Nodes | `understand_mood`, `suggest_breathing`, `suggest_mindfulness`, `suggest_movement`, `pick_best_practice`, `quick_practice`, `deep_practice` |
-| Parallel execution | Three suggestion nodes run after `understand_mood` |
-| Fan-in | All three specialist suggestions flow into `pick_best_practice` |
-| Conditional edges | `route_after_decision` sends the graph to quick or deep practice |
-| Final output | `quick_practice` or `deep_practice` |
-| Message accumulation | `messages: Annotated[list, operator.add]` |
-
----
+|----------|------------------|
+| State | SalesLeadState Pydantic model |
+| Nodes | summarize_notes, assess_budget_fit, assess_need_and_urgency, assess_decision_authority, decide_lead_status, hot_lead_action_plan, nurture_lead_plan |
+| Parallel Execution | Budget, Need, and Authority assessments run simultaneously |
+| Fan-in | Multiple assessments merge into decide_lead_status |
+| Conditional Edges | route_after_decision decides HOT or NURTURE path |
+| Final Output | hot_lead_action_plan or nurture_lead_plan |
+| Message Accumulation | messages: Annotated[list, operator.add] |
 
 ## Project Files
 
 ```text
-mental_wellness_graph.py   Main LangGraph project
+sales_lead_qualifier.py    Main LangGraph project
 architecture.md            Architecture explanation
 architecture.drawio        Diagram source file
 requirements.txt           Python dependencies
@@ -71,99 +78,122 @@ requirements.txt           Python dependencies
 .gitignore                 Ignored local files
 ```
 
----
-
 ## Setup
 
-### 1. Create and activate a virtual environment
+### 1. Create and Activate a Virtual Environment
 
-```powershell
+Windows
+
+```bash
 python -m venv venv
 venv\Scripts\activate
 ```
 
-On macOS/Linux:
+macOS/Linux
 
 ```bash
 python -m venv venv
 source venv/bin/activate
 ```
 
-### 2. Install dependencies
+### 2. Install Dependencies
 
-```powershell
+```bash
 pip install -r requirements.txt
 ```
 
-### 3. Configure your OpenAI API key
+### 3. Configure Your OpenAI API Key
 
-```powershell
-copy .env.example .env
-```
+Create a `.env` file:
 
-Edit `.env` and add your API key:
-
-```text
-OPENAI_API_KEY=sk-...
+```env
+OPENAI_API_KEY=your_api_key_here
 ```
 
 Never commit your real `.env` file.
 
-### 4. Run the project
+### 4. Run the Project
 
-```powershell
-python mental_wellness_graph.py
+```bash
+python sales_lead_qualifier.py
 ```
-
----
 
 ## Expected Flow
 
-Example input:
+### Example Input
 
 ```text
-I feel anxious and overwhelmed because I have too much work.
+The prospect is evaluating CRM platforms for a team of 50 sales reps. Budget has been approved for this quarter. The sales director and operations manager are involved in the decision. They want implementation completed within two months.
 ```
 
 The graph will:
 
-1. Acknowledge the feeling.
-2. Generate a breathing technique.
-3. Generate a mindfulness or grounding exercise.
-4. Generate a gentle movement suggestion.
-5. Decide whether the user needs a quick or deeper practice.
-6. Print the final personalized practice.
-7. Print the message log showing which nodes executed.
-
----
+- Summarize the prospect information.
+- Evaluate budget strength.
+- Evaluate business need and urgency.
+- Evaluate decision-making authority.
+- Decide whether the lead is HOT or NURTURE.
+- Generate the appropriate action plan.
+- Display a message log showing node execution order.
 
 ## Code Walkthrough
 
 | Step | What Happens | File |
-|---|---|---|
-| 1 | Define `WellnessState` | `mental_wellness_graph.py` |
-| 2 | Initialize `ChatOpenAI` | `mental_wellness_graph.py` |
-| 3 | Define graph node functions | `mental_wellness_graph.py` |
-| 4 | Define `route_after_decision` | `mental_wellness_graph.py` |
-| 5 | Add nodes and edges to `StateGraph` | `mental_wellness_graph.py` |
-| 6 | Compile graph as `app` | `mental_wellness_graph.py` |
-| 7 | Run with `run_wellness_check()` | `mental_wellness_graph.py` |
+|--------|-------------|------|
+| 1 | Define SalesLeadState | sales_lead_qualifier.py |
+| 2 | Initialize ChatOpenAI | sales_lead_qualifier.py |
+| 3 | Create assessment nodes | sales_lead_qualifier.py |
+| 4 | Build lead decision logic | sales_lead_qualifier.py |
+| 5 | Add graph nodes and edges | sales_lead_qualifier.py |
+| 6 | Configure conditional routing | sales_lead_qualifier.py |
+| 7 | Compile graph as app | sales_lead_qualifier.py |
+| 8 | Run with run_lead_check() | sales_lead_qualifier.py |
 
----
+## Lead Qualification Logic
+
+A lead is generally considered **HOT** when:
+
+- The prospect has a strong business need.
+- The need appears time-sensitive or urgent.
+- There is a path to the decision-maker.
+- Budget is available or not a clear blocker.
+
+A lead is generally classified as **NURTURE** when:
+
+- Multiple qualification factors are unknown.
+- Budget remains uncertain.
+- Decision authority is unclear.
+- The prospect is not actively evaluating solutions.
+
+## Sample Output
+
+```text
+Verdict: HOT
+
+Reason:
+Prospect has a clear business need, approved budget,
+and identified decision-makers.
+
+HOT LEAD ACTION PLAN
+====================================
+
+- Schedule follow-up within 48 hours.
+- Confirm implementation timeline.
+- Engage the decision maker directly.
+- Validate remaining purchase criteria.
+```
 
 ## Important Note
 
-This is a learning project, not a medical or therapy tool. The output is meant
-for general wellness practice suggestions only. For crisis situations, medical
-concerns, self-harm thoughts, or severe distress, users should contact local
-emergency services or a qualified mental health professional.
+This is a learning project designed to demonstrate LangGraph orchestration patterns for sales qualification workflows.
 
----
+The generated assessments are AI-assisted recommendations and should not replace human sales judgment. Final qualification decisions should always be reviewed by sales professionals.
 
 ## Key Takeaways
 
-1. State holds the data that travels through the graph.
-2. Nodes are normal Python functions that read state and return updates.
-3. Parallel execution happens when one node connects to multiple next nodes.
-4. Fan-in happens when multiple nodes connect into one later node.
-5. Conditional edges let the graph choose the next path at runtime.
+- State carries lead information throughout the workflow.
+- Nodes perform focused qualification tasks.
+- Parallel execution speeds up independent assessments.
+- Fan-in combines multiple qualification signals.
+- Conditional edges dynamically route HOT and NURTURE leads.
+- LangGraph provides a clean way to model real-world sales processes.
