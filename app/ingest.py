@@ -190,7 +190,7 @@ class DocumentIngestion:
     def run(self):
         """Run the complete ingestion pipeline"""
         print(f"{Fore.CYAN}{'='*60}{Style.RESET_ALL}")
-        print(f"{Fore.CYAN}🏋️  RAG FITNESS AGENT - DOCUMENT INGESTION{Style.RESET_ALL}")
+        print(f"{Fore.CYAN}PrivacyLex-AI-Agent - DOCUMENT INGESTION{Style.RESET_ALL}")
         print(f"{Fore.CYAN}{'='*60}{Style.RESET_ALL}\n")
         
         # Step 1: Load PDFs

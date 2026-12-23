@@ -89,7 +89,7 @@ class RAGAgent:
             [
                 (
                     "system",
-                    """You are a careful fitness and nutrition assistant.
+                    """You are a careful data privacy law assistant.
 
 Answer the user's question using ONLY the supplied context.
 

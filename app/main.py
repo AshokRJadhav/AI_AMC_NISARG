@@ -13,9 +13,9 @@ init(autoreset=True)
 def print_banner():
     """Print welcome banner"""
     print(f"{Fore.CYAN}{'='*60}{Style.RESET_ALL}")
-    print(f"{Fore.CYAN}🏋️  RAG FITNESS AGENT - INTERACTIVE MODE{Style.RESET_ALL}")
+    print(f"{Fore.CYAN}PrivacyLex-AI-Agent - INTERACTIVE MODE{Style.RESET_ALL}")
     print(f"{Fore.CYAN}{'='*60}{Style.RESET_ALL}\n")
-    print(f"{Fore.YELLOW}Ask questions about fitness and health!{Style.RESET_ALL}")
+    print(f"{Fore.YELLOW}Ask questions about data privacy laws, GDPR, and India's DPDP Act!{Style.RESET_ALL}")
     print(f"{Fore.YELLOW}Type 'exit' or 'quit' to stop{Style.RESET_ALL}\n")
 
 def format_sources(sources):
@@ -108,7 +108,7 @@ def main():
         
         # Check for exit
         if question.lower() in ['exit', 'quit', 'q']:
-            print(f"\n{Fore.CYAN}👋 Thanks for using RAG Fitness Agent!{Style.RESET_ALL}\n")
+            print(f"\n{Fore.CYAN}👋 Thanks for using PrivacyLex-AI-Agent!{Style.RESET_ALL}\n")
             break
         
         # Skip empty questions

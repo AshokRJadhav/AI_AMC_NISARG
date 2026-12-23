@@ -4,8 +4,8 @@ chunking:
   separator: "\n\n"
 
 embeddings:
-  model_name: "all-MiniLM-L6-v2"
-  dimension: 384
+  model_name: "BAAI/bge-base-en-v1.5"
+  dimension: 768
 
 vectordb:
   type: "faiss"
